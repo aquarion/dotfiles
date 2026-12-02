@@ -2,39 +2,39 @@
 # see /usr/share/doc/bash/examples/startup-files (in the package bash-doc)
 # for examples
 
-# Print the dotfiles repo root. Defined before the interactive check because
-# bash_profile.bash also uses it. ~/.bashrc is normally a symlink into the repo,
-# so resolve that; otherwise fall back to a shallow search of ~/code.
-find_dotfiles_dir() {
-	local dir
-	dir=$(dirname "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")")
-	if [[ -f "$dir/bash/bashrc" ]]; then
-		echo "$dir"
-		return
-	fi
-	find "$HOME/code" -maxdepth 4 -name dotfiles -type d -print 2>/dev/null | while read -r dir; do
-		if [[ -f "$dir/bash/bashrc" ]]; then
-			echo "$dir"
-			break
-		fi
+# Locate the dotfiles repo. ~/.bashrc is normally a symlink into it, so resolve
+# that; otherwise search ~/code then ~ (depth-limited). Done before the
+# interactive check because bash_profile.bash reuses MYDIR.
+MYDIR=$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null)
+MYDIR=${MYDIR%/bash/bashrc}
+if [[ ! -f "$MYDIR/bash/bash_profile.bash" ]]; then
+	MYDIR=
+	for _root in "$HOME/code" "$HOME"; do
+		[[ -d $_root ]] || continue
+		MYDIR=$(find "$_root" -maxdepth 4 -name dotfiles -type d \
+			-exec test -f '{}/bash/bash_profile.bash' \; -print -quit 2>/dev/null)
+		[[ -n $MYDIR ]] && break
 	done
-}
+	unset _root
+fi
+export MYDIR DOTFILES=$MYDIR
 
 # If not running interactively, don't do anything:
 [ -z "$PS1" ] && return
 
 if [ "$(uname)" == "Darwin" ]; then
 	export ARCH="darwin-amd64"
-elif [[ $(uname -i) -eq "x86_64" ]]; then
+elif [[ $(uname -i) = "x86_64" ]]; then
 	export ARCH="linux-amd64"
-elif [[ $(uname -i) -eq "i686" ]]; then
+elif [[ $(uname -i) = "i686" ]]; then
 	export ARCH="linux-386"
 fi
 
-MYDIR=$(find_dotfiles_dir)
-export DOTFILES=$MYDIR
-
-. $DOTFILES/bash/lib/colours.lib.bash || echo "Failed in bashrc"
+if [[ -n $DOTFILES ]]; then
+	. "$DOTFILES/bash/lib/colours.lib.bash" || echo "Failed in bashrc"
+else
+	echo "bashrc: dotfiles directory not found (tried the ~/.bashrc symlink, then ~/code and ~ to depth 4)"
+fi
 
 # don't put duplicate lines in the history. See bash(1) for more options
 export HISTCONTROL=ignoredups

@@ -15,13 +15,18 @@ if hash gsed 2>/dev/null; then
 	alias sed=gsed
 fi
 
-# find_dotfiles_dir is defined in bashrc (sourced above)
-MYDIR=$(find_dotfiles_dir)
+# bashrc (sourced above) sets MYDIR; if it's missing or couldn't find the repo,
+# try this file's own symlink.
+if [[ -z "$MYDIR" ]]; then
+	MYDIR=$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null)
+	MYDIR=${MYDIR%/bash/bash_profile.bash}
+	[[ -f "$MYDIR/bash/bash_profile.bash" ]] || MYDIR=
+fi
 
 if [[ -z "$MYDIR" ]]; then
 	C_RED="\033[0;31m"
 	C_NC="\033[0m" # No Color
-	echo -e "${C_RED}Failed to find dotfiles directory${C_NC}"
+	echo -e "${C_RED}Failed to find dotfiles directory (tried the ~/.bashrc and ~/.bash_profile symlinks, then ~/code and ~ to depth 4)${C_NC}"
 	unset C_RED
 	unset C_NC
 else
