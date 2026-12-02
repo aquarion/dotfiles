@@ -16,11 +16,21 @@ if hash gsed 2>/dev/null; then
 fi
 
 # bashrc (sourced above) sets DOTFILES; if it's missing or couldn't find the repo,
-# try this file's own symlink.
+# repeat the lookup from this file: own symlink, then a bounded search.
+# (Duplicates bashrc's lookup because bashrc may not exist to provide it.)
 if [[ -z "$DOTFILES" ]]; then
 	DOTFILES=$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null)
 	DOTFILES=${DOTFILES%/bash/bash_profile.bash}
-	[[ -f "$DOTFILES/bash/bash_profile.bash" ]] || DOTFILES=
+	if [[ ! -f "$DOTFILES/bash/bash_profile.bash" ]]; then
+		DOTFILES=
+		for _root in "$HOME/code" "$HOME"; do
+			[[ -d $_root ]] || continue
+			DOTFILES=$(find "$_root" -maxdepth 4 -name dotfiles -type d \
+				-exec test -f '{}/bash/bash_profile.bash' \; -print -quit 2>/dev/null)
+			[[ -n $DOTFILES ]] && break
+		done
+		unset _root
+	fi
 fi
 
 if [[ -z "$DOTFILES" ]]; then
