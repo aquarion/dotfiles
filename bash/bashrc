@@ -1,23 +1,24 @@
+#!/usr/bin/env bash
 # ~/.bashrc: executed by bash(1) for non-login shells.
 # see /usr/share/doc/bash/examples/startup-files (in the package bash-doc)
 # for examples
 
 # Locate the dotfiles repo. ~/.bashrc is normally a symlink into it, so resolve
 # that; otherwise search ~/code then ~ (depth-limited). Done before the
-# interactive check because bash_profile.bash reuses MYDIR.
-MYDIR=$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null)
-MYDIR=${MYDIR%/bash/bashrc}
-if [[ ! -f "$MYDIR/bash/bash_profile.bash" ]]; then
-	MYDIR=
+# interactive check because bash_profile.bash reuses DOTFILES.
+DOTFILES=$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null)
+DOTFILES=${DOTFILES%/bash/bashrc}
+if [[ ! -f "$DOTFILES/bash/bash_profile.bash" ]]; then
+	DOTFILES=
 	for _root in "$HOME/code" "$HOME"; do
 		[[ -d $_root ]] || continue
-		MYDIR=$(find "$_root" -maxdepth 4 -name dotfiles -type d \
+		DOTFILES=$(find "$_root" -maxdepth 4 -name dotfiles -type d \
 			-exec test -f '{}/bash/bash_profile.bash' \; -print -quit 2>/dev/null)
-		[[ -n $MYDIR ]] && break
+		[[ -n $DOTFILES ]] && break
 	done
 	unset _root
 fi
-export MYDIR DOTFILES=$MYDIR
+export DOTFILES
 
 # If not running interactively, don't do anything:
 [ -z "$PS1" ] && return
@@ -59,12 +60,15 @@ fi
 #alias l='ls -CF'
 
 # set variable identifying the chroot you work in (used in the prompt below)
-if [ -z "$debian_chroot" -a -r /etc/debian_chroot ]; then
+if [ -z "$debian_chroot" ] && [ -r /etc/debian_chroot ]; then
 	debian_chroot=$(cat /etc/debian_chroot)
 fi
 
 export PATH=$PATH:$HOME/bin
 
+# Deliberately not exported: bash_profile.bash exports the real EDITOR, and
+# exporting here would clobber an inherited one (e.g. `code -w`) in subshells.
+# shellcheck disable=SC2034
 EDITOR=vim
 
 #$DOTFILES/bash/available.bash | column

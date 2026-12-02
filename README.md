@@ -32,7 +32,7 @@ SSH `authorized_keys` from `ssh/authorized_keys.d/` are merged into `~/.ssh/auth
 **Bootstrapping**
 - Sources `~/.bashrc` if present
 - Aliases `sed` to `gsed` on macOS if available
-- Locates the dotfiles directory and exports it as `$MYDIR`
+- Locates the dotfiles directory and exports it as `$DOTFILES`
 - Sources the git completion, colour, and function libraries
 
 **Environment**
@@ -43,7 +43,7 @@ SSH `authorized_keys` from `ssh/authorized_keys.d/` are merged into `~/.ssh/auth
 **PATH construction**
 
 Adds the following directories to `PATH` if they exist, in order:
-`~/bin`, `~/.local/bin`, MacPorts (`/opt/local`), Homebrew (`/opt/homebrew` or `/home/linuxbrew`), Composer global bin, AWS CLI, VS Code CLI, `$MYDIR/bin`
+`~/bin`, `~/.local/bin`, MacPorts (`/opt/local`), Homebrew (`/opt/homebrew` or `/home/linuxbrew`), Composer global bin, AWS CLI, VS Code CLI, `$DOTFILES/bin`
 
 At the end of startup, `PATH` is deduplicated (non-existent directories removed, duplicates dropped) and saved as `$CLEAN_PATH`.
 
