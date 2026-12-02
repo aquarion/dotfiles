@@ -1,4 +1,5 @@
 ---
+
 name: Create PRs as draft by default
 description: Always use --draft flag when creating PRs with gh pr create
 type: feedback

@@ -4,7 +4,7 @@
 export BASH_SILENCE_DEPRECATION_WARNING=1
 
 # Kubernetes helpers
-source $MYDIR/bash/lib/kubernetes.lib.sh
+source $DOTFILES/bash/lib/kubernetes.lib.sh
 alias k=kubectl
 
 # ChTf - Terraform helper
