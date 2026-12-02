@@ -15,30 +15,8 @@ if hash gsed 2>/dev/null; then
 	alias sed=gsed
 fi
 
-find_dotfiles_dir() {
-	local dir
-	local start_dir
-	if [[ -z $1 ]]; then
-		start_dir="$HOME"
-	else
-		start_dir="$1"
-	fi
-	# max depth 4 to limit search time, and avoid permission errors
-	find "$start_dir" -maxdepth 4 -name dotfiles -type d -print 2>/dev/null | while read -r dir; do
-		if [ -f "$dir/bash/bash_profile.bash" ]; then
-			echo "$dir"
-			break
-		fi
-	done
-}
-
-if [ -d "$HOME/code" ]; then
-	MYDIR=$(find_dotfiles_dir "$HOME/code")
-fi
-
-if [ -z "$MYDIR" ]; then
-	MYDIR=$(find_dotfiles_dir)
-fi
+# find_dotfiles_dir is defined in bashrc (sourced above)
+MYDIR=$(find_dotfiles_dir)
 
 if [[ -z "$MYDIR" ]]; then
 	C_RED="\033[0;31m"
