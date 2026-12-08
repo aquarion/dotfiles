@@ -1,6 +1,6 @@
 include config.d/*
 
-Host * !github.com !*.sql !*.sftp !bitbucket.org
+Host * !github.com !*.sql !*.sftp !bitbucket.org !ssh.bitbucket.org !altssh.bitbucket.org
 	ServerAliveInterval 60
 	ForwardAgent yes
 	# ForwardX11 yes
