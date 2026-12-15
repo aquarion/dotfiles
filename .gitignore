@@ -3,3 +3,4 @@ byobu/.ssh-agent
 */.direnv
 super-linter-output
 claude/skills/synced
+.trash
