@@ -384,6 +384,27 @@ HISTFILESIZE=200000
 
 PROMPT_COMMAND=do_prompt_command
 
+# do_prompt_command puts the repo's vendor/bin and node_modules/.bin on PATH.
+# Claude Code's /steward refuses to run with project-writable folders on PATH,
+# so start claude with every entry under the git toplevel removed (this only
+# affects the claude process, not the shell). Use the tools by explicit path
+# (vendor/bin/pint etc.) inside claude.
+function claude() {
+	local top dir newpath=""
+	local -a dirs
+	top=$(git rev-parse --show-toplevel 2>/dev/null)
+	if [[ -z $top ]]; then
+		command claude "$@"
+		return
+	fi
+	IFS=: read -ra dirs <<<"$PATH"
+	for dir in "${dirs[@]}"; do
+		[[ $dir == "$top" || $dir == "$top"/* ]] && continue
+		newpath+="${newpath:+:}$dir"
+	done
+	PATH=$newpath command claude "$@"
+}
+
 function cpstat() {
 
 	tar -cf - "${@:1:$#-1}" |
