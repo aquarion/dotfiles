@@ -1,4 +1,5 @@
 ---
+
 name: Run pre-commit before committing
 description: Always run pre-commit manually before git commit to avoid the hook failing and requiring a second commit
 type: feedback

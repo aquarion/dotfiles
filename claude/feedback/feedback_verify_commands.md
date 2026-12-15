@@ -1,4 +1,5 @@
 ---
+
 name: Verify before committing
 description: Test/verify logic and commands before committing — don't assume correctness
 type: feedback

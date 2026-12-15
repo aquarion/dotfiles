@@ -12,16 +12,16 @@ Creates symlinks from `~` into this repository. If `hostname` is omitted it defa
 
 The following symlinks are created:
 
-| Target | Source |
-|--------|--------|
-| `~/.bash_profile` | `bash/bash_profile.bash` |
+| Target                  | Source                                             |
+| ----------------------- | -------------------------------------------------- |
+| `~/.bash_profile`       | `bash/bash_profile.bash`                           |
 | `~/.bash_profile.local` | `bash/bash_profile.<hostname>.bash` (if it exists) |
-| `~/.bashrc` | `bash/bashrc` |
-| `~/.gitconfig` | `gitconfig` |
-| `~/.git-prompt.bash` | `bash/git_prompt.bash` |
-| `~/.vimrc` | `vimrc` |
-| `~/.ssh/config` | `ssh-config` |
-| `~/.direnvrc` | `direnvrc` |
+| `~/.bashrc`             | `bash/bashrc`                                      |
+| `~/.gitconfig`          | `gitconfig`                                        |
+| `~/.git-prompt.bash`    | `bash/git_prompt.bash`                             |
+| `~/.vimrc`              | `vimrc`                                            |
+| `~/.ssh/config`         | `ssh-config`                                       |
+| `~/.direnvrc`           | `direnvrc`                                         |
 
 SSH `authorized_keys` from `ssh/authorized_keys.d/` are merged into `~/.ssh/authorized_keys` (deduped).
 
@@ -30,12 +30,14 @@ SSH `authorized_keys` from `ssh/authorized_keys.d/` are merged into `~/.ssh/auth
 `bash/bash_profile.bash` is the main login shell config. It runs in order:
 
 **Bootstrapping**
+
 - Sources `~/.bashrc` if present
 - Aliases `sed` to `gsed` on macOS if available
-- Locates the dotfiles directory and exports it as `$MYDIR`
+- Locates the dotfiles directory and exports it as `$DOTFILES`
 - Sources the git completion, colour, and function libraries
 
 **Environment**
+
 - Sets `$ARCH` (`darwin-amd64`, `linux-amd64`, or `linux-386`) based on `uname`
 - Sets `$EDITOR` to `code -w` inside VS Code terminals (`$TERM_PROGRAM=vscode`), otherwise `vim`; locale to `en_GB`; history limits to 100k commands
 - Enables coloured `ls` output
@@ -43,7 +45,7 @@ SSH `authorized_keys` from `ssh/authorized_keys.d/` are merged into `~/.ssh/auth
 **PATH construction**
 
 Adds the following directories to `PATH` if they exist, in order:
-`~/bin`, `~/.local/bin`, MacPorts (`/opt/local`), Homebrew (`/opt/homebrew` or `/home/linuxbrew`), Composer global bin, AWS CLI, VS Code CLI, `$MYDIR/bin`
+`~/bin`, `~/.local/bin`, MacPorts (`/opt/local`), Homebrew (`/opt/homebrew` or `/home/linuxbrew`), Composer global bin, AWS CLI, VS Code CLI, `$DOTFILES/bin`
 
 At the end of startup, `PATH` is deduplicated (non-existent directories removed, duplicates dropped) and saved as `$CLEAN_PATH`.
 
@@ -83,19 +85,19 @@ Host-specific bash config lives in `bash/bash_profile.<hostname>.bash` and is sy
 
 Defined in `bash/lib/functions.lib.bash` and sourced into every session.
 
-| Function | Description |
-|----------|-------------|
-| `c <name>` | `pushd` into the first matching directory under `~/code/` (depth 1) |
-| `p <name>` | `pushd` into the first matching directory under `~/code/`, searching depths 2–5 |
-| `h <name>` | `pushd` into the first matching directory under `~/hosts/` |
-| `f <name>` | Find a file or directory in the current tree and `pushd` into it (or its parent) |
-| `cdd <path>` | `pushd` into the parent directory of a file path |
-| `switchenv` | Switch between `production` and `staging` by swapping the path component |
-| `find-up <name>` | Walk up the directory tree looking for a file, print its relative path |
-| `viewssl <host> [port]` | Display the TLS certificate for a host (default port 443) |
-| `random_words [n]` | Print *n* random words from the system dictionary (default 2) |
+| Function                     | Description                                                                         |
+| ---------------------------- | ----------------------------------------------------------------------------------- |
+| `c <name>`                   | `pushd` into the first matching directory under `~/code/` (depth 1)                 |
+| `p <name>`                   | `pushd` into the first matching directory under `~/code/`, searching depths 2–5     |
+| `h <name>`                   | `pushd` into the first matching directory under `~/hosts/`                          |
+| `f <name>`                   | Find a file or directory in the current tree and `pushd` into it (or its parent)    |
+| `cdd <path>`                 | `pushd` into the parent directory of a file path                                    |
+| `switchenv`                  | Switch between `production` and `staging` by swapping the path component            |
+| `find-up <name>`             | Walk up the directory tree looking for a file, print its relative path              |
+| `viewssl <host> [port]`      | Display the TLS certificate for a host (default port 443)                           |
+| `random_words [n]`           | Print _n_ random words from the system dictionary (default 2)                       |
 | `dockexec <container> [cmd]` | Run a command in a Docker container, mapping the current path into `/var/www/hosts` |
-| `miscwebexec [cmd]` | Shortcut for `dockexec miscweb` |
+| `miscwebexec [cmd]`          | Shortcut for `dockexec miscweb`                                                     |
 
 ## Code quality
 

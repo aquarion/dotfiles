@@ -1,4 +1,5 @@
 ---
+
 name: Ask don't guess
 description: User prefers to be asked clarifying questions rather than having Claude make assumptions
 type: feedback

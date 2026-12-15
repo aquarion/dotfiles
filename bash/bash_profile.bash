@@ -15,46 +15,39 @@ if hash gsed 2>/dev/null; then
 	alias sed=gsed
 fi
 
-find_dotfiles_dir() {
-	local dir
-	local start_dir
-	if [[ -z $1 ]]; then
-		start_dir="$HOME"
-	else
-		start_dir="$1"
+# bashrc (sourced above) sets DOTFILES; if it's missing or couldn't find the repo,
+# repeat the lookup from this file: own symlink, then a bounded search.
+# (Duplicates bashrc's lookup because bashrc may not exist to provide it.)
+if [[ -z "$DOTFILES" ]]; then
+	DOTFILES=$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null)
+	DOTFILES=${DOTFILES%/bash/bash_profile.bash}
+	if [[ ! -f "$DOTFILES/bash/bash_profile.bash" ]]; then
+		DOTFILES=
+		for _root in "$HOME/code" "$HOME"; do
+			[[ -d $_root ]] || continue
+			DOTFILES=$(find "$_root" -maxdepth 4 -name dotfiles -type d \
+				-exec test -f '{}/bash/bash_profile.bash' \; -print -quit 2>/dev/null)
+			[[ -n $DOTFILES ]] && break
+		done
+		unset _root
 	fi
-	# max depth 4 to limit search time, and avoid permission errors
-	find "$start_dir" -maxdepth 4 -name dotfiles -type d -print 2>/dev/null | while read -r dir; do
-		if [ -f "$dir/bash/bash_profile.bash" ]; then
-			echo "$dir"
-			break
-		fi
-	done
-}
-
-if [ -d "$HOME/code" ]; then
-	MYDIR=$(find_dotfiles_dir "$HOME/code")
 fi
 
-if [ -z "$MYDIR" ]; then
-	MYDIR=$(find_dotfiles_dir)
-fi
-
-if [[ -z "$MYDIR" ]]; then
+if [[ -z "$DOTFILES" ]]; then
 	C_RED="\033[0;31m"
 	C_NC="\033[0m" # No Color
-	echo -e "${C_RED}Failed to find dotfiles directory${C_NC}"
+	echo -e "${C_RED}Failed to find dotfiles directory (tried the ~/.bashrc and ~/.bash_profile symlinks, then ~/code and ~ to depth 4)${C_NC}"
 	unset C_RED
 	unset C_NC
 else
-	export MYDIR=$MYDIR
+	export DOTFILES
 
 	# shellcheck source=git_completion.lib.bash
-	. "$MYDIR/bash/git_completion.lib.bash"
+	. "$DOTFILES/bash/git_completion.lib.bash"
 	# shellcheck source=lib/colours.lib.bash
-	. "$MYDIR/bash/lib/colours.lib.bash" || echo "Failed in bash_profile"
+	. "$DOTFILES/bash/lib/colours.lib.bash" || echo "Failed in bash_profile"
 	# shellcheck source=lib/functions.lib.bash
-	. "$MYDIR/bash/lib/functions.lib.bash"
+	. "$DOTFILES/bash/lib/functions.lib.bash"
 fi
 
 
@@ -176,7 +169,7 @@ __AWS_PS1_CACHE_PROFILE=""
 __AWS_PS1_TTL=30
 
 function __aws_ps1() {
-	if [[ ! -f "$MYDIR/aws/aws_session__ps1.py" || ! -d "$MYDIR/aws/.direnv" ]]; then
+	if [[ ! -f "$DOTFILES/aws/aws_session__ps1.py" || ! -d "$DOTFILES/aws/.direnv" ]]; then
 		return
 	fi
 	local now="${EPOCHSECONDS:-$(date +%s)}"
@@ -185,8 +178,8 @@ function __aws_ps1() {
 		echo "$__AWS_PS1_CACHE"
 		return
 	fi
-	PYTHONS=("$MYDIR/aws/.direnv/python-"*/bin/python3)
-	__AWS_PS1_CACHE=$("${PYTHONS[0]}" "$MYDIR/aws/aws_session__ps1.py")
+	PYTHONS=("$DOTFILES/aws/.direnv/python-"*/bin/python3)
+	__AWS_PS1_CACHE=$("${PYTHONS[0]}" "$DOTFILES/aws/aws_session__ps1.py")
 	__AWS_PS1_CACHE_TIME=$now
 	__AWS_PS1_CACHE_PROFILE=$profile
 	echo "$__AWS_PS1_CACHE"
@@ -245,10 +238,10 @@ if [[ -d /opt/homebrew ]]; then # New Homebrew directory
 	export MANPATH
 fi
 
-if [[ -n "$MYDIR" ]]; then
-	# Add MYDIR/bin to PATH if it exists
-	if [[ -d "$MYDIR/bin" ]]; then
-		PATH="$PATH:$MYDIR/bin"
+if [[ -n "$DOTFILES" ]]; then
+	# Add DOTFILES/bin to PATH if it exists
+	if [[ -d "$DOTFILES/bin" ]]; then
+		PATH="$PATH:$DOTFILES/bin"
 	fi
 fi
 
